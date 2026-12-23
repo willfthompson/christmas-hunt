@@ -33,10 +33,16 @@ button:focus-visible{outline:3px solid #f3c23c;outline-offset:3px}
 #back[hidden]{display:block;visibility:hidden}
 .new{animation:pop .7s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:50% 0}
 @keyframes pop{from{transform:scale(.1)}}
+#gate{min-height:100vh;min-height:100dvh;max-width:420px;margin:auto;padding:20px 16px;display:grid;gap:12px;align-content:center;justify-items:center}
+#gate[hidden],main[hidden]{display:none}
+#pw{font:500 19px/1.2 Alegreya,Georgia,serif;width:100%;min-height:48px;padding:10px 14px;border:0;border-radius:6px;background:#fff;color:var(--ink);text-align:center}
+#pw:focus-visible{outline:3px solid #f3c23c;outline-offset:3px}
+#no{margin:0;min-height:1.45em}
 @media(min-width:760px){main{grid-template-columns:1fr 1fr;column-gap:40px}#t{grid-area:1/1/4/2}#tree{height:min(76vh,560px)}header{align-self:end}#back{align-self:start}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<main>
+<form id="gate" hidden><label for="pw">Password</label><input id="pw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>Enter</button><p id="no" aria-live="polite"></p></form>
+<main hidden>
 <header><h1>The Solovson Annual Christmas Treasure Hunt</h1><p id="count"></p></header>
 <div id="t"><svg id="tree" viewBox="20 0 320 410" role="img" aria-label="Christmas tree with an ornament for each chocolate found">
 <rect x="167" y="340" width="26" height="36" fill="#5a3520"/>
@@ -87,6 +93,13 @@ function draw(fresh){
 function save(f){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}draw(f)}
 $('back').onclick=()=>{s=s.open?{found:s.found,open:false}:{found:s.found-1,open:true};save()};
 draw();
+const H='85aaae9a9f4f4e74d53e7dd4d78350d902210ce1248b2866c4a759dcf983f655',OK='choc-hunt-ok';
+const show=()=>{$('gate').hidden=true;document.querySelector('main').hidden=false};
+let ok=false;try{ok=localStorage.getItem(OK)===H}catch(e){}
+if(ok)show();else{$('gate').hidden=false;$('gate').onsubmit=async e=>{e.preventDefault();
+  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('pw').value.trim()));
+  const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(h===H){try{localStorage.setItem(OK,H)}catch(e){}show()}else{$('no').textContent='Not quite. Try again.';$('pw').select()}}}
 }
 </script>
 </body></html>
